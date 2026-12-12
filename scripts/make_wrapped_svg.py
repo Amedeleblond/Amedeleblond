@@ -97,7 +97,6 @@ def fetch_github_data(username: str, token: str) -> tuple[dict, list]:
         token,
     )["user"]
 
-    # Also query REST /user/repos to ensure private repo language breakdowns are retrieved
     repos_rest = []
     if token:
         try:
@@ -112,7 +111,7 @@ def fetch_github_data(username: str, token: str) -> tuple[dict, list]:
 
 
 def compute_metrics(user_data: dict, repos_rest: list) -> dict:
-    """Compute commits, streaks, best month, best weekday, stars, and top languages."""
+    """Compute commits, streaks, best month, best weekday, stars, and top 6 languages."""
     contrib = user_data["contributionsCollection"]
     total_commits = (
         contrib["totalCommitContributions"]
@@ -164,47 +163,43 @@ def compute_metrics(user_data: dict, repos_rest: list) -> dict:
     best_day_idx = max(range(7), key=lambda i: weekday_totals[i])
     best_day = weekday_names[best_day_idx]
 
-    # Aggregate stars and language sizes across GraphQL and REST private+public repos
+    # Aggregate stars and language sizes across all owned repositories (public + private)
     total_stars = 0
     lang_bytes = defaultdict(int)
-    seen_repos = set()
-
-    for repo in user_data["repositories"]["nodes"]:
-        seen_repos.add(repo["nameWithOwner"])
-        total_stars += repo["stargazerCount"]
-        for edge in repo["languages"]["edges"]:
-            lang_bytes[edge["node"]["name"]] += edge["size"]
 
     if repos_rest and TOKEN:
         for repo in repos_rest:
             if repo.get("fork"):
                 continue
-            full_name = repo.get("full_name", "")
-            if full_name not in seen_repos:
-                total_stars += repo.get("stargazers_count", 0)
-            if not repo.get("languages_url"):
-                continue
-            try:
-                repo_langs = github_rest_get(repo["languages_url"], TOKEN)
-                if full_name not in seen_repos:
+            total_stars += repo.get("stargazers_count", 0)
+            languages_url = repo.get("languages_url")
+            if languages_url:
+                try:
+                    repo_langs = github_rest_get(languages_url, TOKEN)
                     for lang_name, size in repo_langs.items():
                         lang_bytes[lang_name] += size
-            except Exception:
-                pass
+                except Exception:
+                    pass
+    else:
+        for repo in user_data["repositories"]["nodes"]:
+            total_stars += repo["stargazerCount"]
+            for edge in repo["languages"]["edges"]:
+                lang_bytes[edge["node"]["name"]] += edge["size"]
 
-    total_bytes = sum(lang_bytes.values()) or 1
     sorted_langs = sorted(lang_bytes.items(), key=lambda item: item[1], reverse=True)
-    top_three = sorted_langs[:3]
+    top_six = sorted_langs[:6]
+    top_total_bytes = sum(size for _, size in top_six) or 1
 
     languages = []
     allocated_pct = 0
-    for idx, (name, size) in enumerate(top_three):
-        if idx == len(top_three) - 1:
+    for idx, (name, size) in enumerate(top_six):
+        if idx == len(top_six) - 1:
             pct = max(1, 100 - allocated_pct)
         else:
-            pct = max(1, round((size / total_bytes) * 100))
+            pct = max(1, round((size / top_total_bytes) * 100))
             allocated_pct += pct
-        languages.append({"name": name, "pct": pct})
+        display_name = "Jupyter" if name == "Jupyter Notebook" else name
+        languages.append({"name": display_name, "pct": pct})
 
     if not languages:
         languages = [{"name": "Dart", "pct": 100}]
@@ -222,98 +217,108 @@ def compute_metrics(user_data: dict, repos_rest: list) -> dict:
 
 
 def render_svg(metrics: dict) -> str:
-    """Render the Bento-grid Git-Wrapped style SVG card."""
-    palette = ["#CCFF33", "#FF5EB3", "#C7B3FA"]
+    """Render a compact, justified Bento-grid Git-Wrapped style SVG card."""
+    palette = ["#CCFF33", "#FF5EB3", "#C7B3FA", "#38BDF8", "#FA681D", "#34D399"]
 
+    # Compact monthly bars inside COMMITS card (width 384px)
     max_month = max(metrics["monthly_counts"]) or 1
     bars_svg = []
     for i, count in enumerate(metrics["monthly_counts"]):
-        bar_x = 46 + i * 28
-        bar_h = max(8, int((count / max_month) * 64)) if count > 0 else 8
-        bar_y = 294 - bar_h
+        bar_x = 40 + i * 29
+        bar_h = max(6, int((count / max_month) * 32)) if count > 0 else 6
+        bar_y = 166 - bar_h
         fill = "#0A0A0A" if count >= max_month * 0.5 and count > 0 else "#7FA31D"
         bars_svg.append(
-            f'<rect x="{bar_x}" y="{bar_y}" width="21" height="{bar_h}" rx="4" fill="{fill}" />'
+            f'<rect x="{bar_x}" y="{bar_y}" width="22" height="{bar_h}" rx="3" fill="{fill}" />'
         )
 
+    # Compact 7 streak pills inside STREAK card
     pills_svg = []
     for i, active in enumerate(metrics["last_seven"]):
-        pill_x = 444 + i * 48
+        pill_x = 436 + i * 50
         fill = "#0A0A0A" if active else "#B83B7E"
         pills_svg.append(
-            f'<rect x="{pill_x}" y="252" width="40" height="34" rx="10" fill="{fill}" />'
+            f'<rect x="{pill_x}" y="146" width="42" height="20" rx="6" fill="{fill}" />'
         )
 
-    bar_total_w = 772
-    current_x = 24
+    # Full-width justified language progress bar (x=20 to x=800 -> width=780)
+    bar_total_w = 780
+    current_x = 20
     segments_svg = []
     legend_svg = []
-    legend_x = 24
 
+    # Justified 3-column grid for up to 6 languages
+    col_positions = [20, 290, 560]
     for idx, lang in enumerate(metrics["languages"]):
         color = palette[idx % len(palette)]
         seg_w = (
-            (bar_total_w - (current_x - 24))
+            (bar_total_w - (current_x - 20))
             if idx == len(metrics["languages"]) - 1
-            else int((lang["pct"] / 100) * bar_total_w)
+            else max(8, int((lang["pct"] / 100) * bar_total_w))
         )
         segments_svg.append(
-            f'<rect x="{current_x}" y="695" width="{seg_w}" height="28" fill="{color}" />'
+            f'<rect x="{current_x}" y="388" width="{seg_w}" height="20" fill="{color}" />'
         )
         current_x += seg_w
 
+        col = idx % 3
+        row = idx // 3
+        lx = col_positions[col]
+        ly = 426 + row * 28
         label_text = f'{lang["name"]} {lang["pct"]}%'
         legend_svg.append(
-            f'<rect x="{legend_x}" y="748" width="18" height="18" rx="5" fill="{color}" />'
-            f'<text x="{legend_x + 26}" y="763" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="17" font-weight="600">{label_text}</text>'
+            f'<rect x="{lx}" y="{ly}" width="15" height="15" rx="4" fill="{color}" />'
+            f'<text x="{lx + 22}" y="{ly + 13}" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="600">{label_text}</text>'
         )
-        legend_x += 26 + len(label_text) * 10 + 24
 
     top_lang_name = metrics["languages"][0]["name"]
-    month_font_size = 38 if len(metrics["best_month"]) <= 8 else 32
+    month_font_size = 30 if len(metrics["best_month"]) <= 8 else 25
+    svg_height = 492 if len(metrics["languages"]) > 3 else 464
 
-    return f"""<svg width="820" height="805" viewBox="0 0 820 805" fill="none" xmlns="http://www.w3.org/2000/svg">
+    return f"""<svg width="820" height="{svg_height}" viewBox="0 0 820 {svg_height}" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <clipPath id="lang-bar-clip">
-      <rect x="24" y="695" width="772" height="28" rx="14" />
+      <rect x="20" y="388" width="780" height="20" rx="10" />
     </clipPath>
   </defs>
 
-  <!-- Dark Rounded Container -->
-  <rect width="820" height="805" rx="28" fill="#0B0D10" />
+  <!-- Outer Rounded Container -->
+  <rect width="820" height="{svg_height}" rx="22" fill="#0B0D10" />
 
-  <!-- Card 1: COMMITS (Lime Green) -->
-  <rect x="20" y="20" width="382" height="296" rx="28" fill="#CCFF33" />
-  <text x="46" y="64" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="600" letter-spacing="1.5">COMMITS</text>
-  <text x="46" y="168" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="90" font-weight="800">{metrics["commits"]}</text>
+  <!-- Row 1 (2 Justified Rectangles: 384px each, gap 12px) -->
+  <!-- Card 1: COMMITS -->
+  <rect x="20" y="20" width="384" height="160" rx="20" fill="#CCFF33" />
+  <text x="40" y="50" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.2">COMMITS</text>
+  <text x="40" y="116" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="58" font-weight="800">{metrics["commits"]}</text>
   {"".join(bars_svg)}
 
-  <!-- Card 2: STREAK (Hot Pink) -->
-  <rect x="418" y="20" width="382" height="296" rx="28" fill="#FF5EB3" />
-  <text x="444" y="64" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="600" letter-spacing="1.5">STREAK</text>
-  <text x="444" y="168" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="90" font-weight="800">{metrics["streak"]}</text>
-  <text x="444" y="210" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700">days in a row</text>
+  <!-- Card 2: STREAK -->
+  <rect x="416" y="20" width="384" height="160" rx="20" fill="#FF5EB3" />
+  <text x="436" y="50" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.2">STREAK</text>
+  <text x="436" y="116" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="58" font-weight="800">{metrics["streak"]}</text>
+  <text x="530" y="114" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">days in a row</text>
   {"".join(pills_svg)}
 
-  <!-- Card 3: BEST MONTH (Lavender) -->
-  <rect x="20" y="332" width="250" height="256" rx="28" fill="#C7B3FA" />
-  <text x="44" y="376" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="600" letter-spacing="1.2">BEST MONTH</text>
-  <text x="44" y="546" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="{month_font_size}" font-weight="800">{metrics["best_month"]}</text>
+  <!-- Row 2 (3 Justified Rectangles: 252px each, gap 12px) -->
+  <!-- Card 3: BEST MONTH -->
+  <rect x="20" y="192" width="252" height="136" rx="20" fill="#C7B3FA" />
+  <text x="38" y="222" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.1">BEST MONTH</text>
+  <text x="38" y="306" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="{month_font_size}" font-weight="800">{metrics["best_month"]}</text>
 
-  <!-- Card 4: BEST DAY (Bright Orange) -->
-  <rect x="285" y="332" width="250" height="256" rx="28" fill="#FA681D" />
-  <text x="309" y="376" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="600" letter-spacing="1.2">BEST DAY</text>
-  <text x="309" y="546" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="56" font-weight="800">{metrics["best_day"]}</text>
+  <!-- Card 4: BEST DAY -->
+  <rect x="284" y="192" width="252" height="136" rx="20" fill="#FA681D" />
+  <text x="302" y="222" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.1">BEST DAY</text>
+  <text x="302" y="306" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="800">{metrics["best_day"]}</text>
 
-  <!-- Card 5: STARS (Royal Blue) -->
-  <rect x="550" y="332" width="250" height="256" rx="28" fill="#233DFF" />
-  <text x="574" y="376" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="600" letter-spacing="1.2">STARS</text>
-  <path d="M748 352 C748 372, 754 378, 774 378 C754 378, 748 384, 748 404 C748 384, 742 378, 722 378 C742 378, 748 372, 748 352 Z" fill="#FFFFFF" />
-  <text x="574" y="546" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="56" font-weight="800">{metrics["stars"]}</text>
+  <!-- Card 5: STARS -->
+  <rect x="548" y="192" width="252" height="136" rx="20" fill="#233DFF" />
+  <text x="566" y="222" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.1">STARS</text>
+  <path d="M760 206 C760 220, 764 224, 778 224 C764 224, 760 228, 760 242 C760 228, 756 224, 742 224 C756 224, 760 220, 760 206 Z" fill="#FFFFFF" />
+  <text x="566" y="306" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="800">{metrics["stars"]}</text>
 
-  <!-- Bottom Section: LANGUAGES -->
-  <text x="24" y="668" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="600" letter-spacing="1.5">LANGUAGES</text>
-  <text x="796" y="670" text-anchor="end" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="800">{top_lang_name}</text>
+  <!-- Row 3: LANGUAGES (Justified Full Width) -->
+  <text x="20" y="368" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.2">LANGUAGES</text>
+  <text x="800" y="370" text-anchor="end" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="800">{top_lang_name}</text>
 
   <g clip-path="url(#lang-bar-clip)">
     {"".join(segments_svg)}
