@@ -41,7 +41,7 @@ jobs:
 
       - name: Generate Git Wrapped Stats SVG
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.METRICS_TOKEN }}
           GITHUB_USERNAME: Amedeleblond
         run: python scripts/make_wrapped_svg.py
 
