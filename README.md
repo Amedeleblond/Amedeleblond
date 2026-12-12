@@ -12,7 +12,7 @@
 
 Software Engineering student @Atlas University
 
-📱 &nbsp;Creator & publisher of **LMS AI APP** on Google Play Store — an AI-powered learning management mobile app built with **Flutter**, **Firebase**, and **Gemini AI**.  
+📱 &nbsp;Creator & publisher of **[LMS AI APP](https://play.google.com/store/apps/details?id=com.lms.aiapp)** on Google Play Store — an AI-powered learning management mobile app built with **Flutter**, **Firebase**, and **Gemini AI**.  
 🔭 &nbsp;I'm currently working on **Deepening my expertise in the .NET ecosystem (ASP.NET Core, Entity Framework) and building REST API integrations.**  
 🌱 &nbsp;I'm currently learning **Cyber Security and Network**  
 ⚡ &nbsp;Fun fact: **I burst out laughing when faced with difficulties**
@@ -58,6 +58,7 @@ Software Engineering student @Atlas University
 ### 🔗 Connect With Me
 
 <p align="left">
+  <a href="https://play.google.com/store/apps/details?id=com.lms.aiapp"><img src="https://img.shields.io/badge/LMS_AI_APP-Google_Play-414141?style=for-the-badge&logo=google-play&logoColor=white" alt="LMS AI APP on Google Play" /></a>
   <a href="https://www.linkedin.com/in/amede-leblond-djoubi-161370345"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
   <a href="mailto:djoubileboy@gmail.com"><img src="https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
 </p>
