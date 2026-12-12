@@ -67,5 +67,12 @@ Software Engineering student @Atlas University
 <p align="center">
   <img width="100%" src="git-wrapped.svg" alt="GitHub Wrapped Stats" />
 </p>
+
+### 💭 Dev Quote
+
+<p align="center">
+  <img src="https://quotes-github-readme.vercel.app/api?type=horizontal&theme=tokyonight" alt="Dev quote" />
+</p>
+
 ---
 <p align="center"><i>⭐️ From <a href="https://github.com/Amedeleblond">Amedeleblond</a></i></p>
