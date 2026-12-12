@@ -8,6 +8,10 @@ on:
     branches:
       - main
 
+concurrency:
+  group: update-profile-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -44,6 +48,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.METRICS_TOKEN }}
           GITHUB_USERNAME: Amedeleblond
         run: python scripts/make_wrapped_svg.py
+
+      - name: Sync remote changes before commit
+        run: git pull --rebase origin main
 
       - name: Commit and Push SVGs
         uses: stefanzweifel/git-auto-commit-action@v5
