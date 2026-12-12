@@ -377,6 +377,6 @@
     <rect x="676" y="39" width="10" height="10" rx="2" fill="#26a641" style="opacity:0; animation: slideDown 0.5s ease-out 2.2s forwards;" />
     <rect x="676" y="52" width="10" height="10" rx="2" fill="#006d32" style="opacity:0; animation: slideDown 0.5s ease-out 2.24s forwards;" />
     <rect x="676" y="65" width="10" height="10" rx="2" fill="#006d32" style="opacity:0; animation: slideDown 0.5s ease-out 2.2800000000000002s forwards;" />
-    <rect x="676" y="78" width="10" height="10" rx="2" fill="#006d32" style="opacity:0; animation: slideDown 0.5s ease-out 2.3200000000000003s forwards;" />
+    <rect x="676" y="78" width="10" height="10" rx="2" fill="#39d353" style="opacity:0; animation: slideDown 0.5s ease-out 2.3200000000000003s forwards;" />
   </g>
 </svg>
