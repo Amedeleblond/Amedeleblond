@@ -9,8 +9,46 @@ TOKEN = os.getenv("GITHUB_TOKEN", "")
 OUTPUT_FILE = "git-wrapped.svg"
 
 
-def fetch_github_data(username: str, token: str) -> dict:
-    """Fetch contribution calendar and repository language stats via GitHub GraphQL API."""
+def github_graphql(query: str, variables: dict, token: str) -> dict:
+    """Execute a GitHub GraphQL query."""
+    payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json",
+        "User-Agent": "GitWrapped-SVG-Generator",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    req = urllib.request.Request(
+        "https://api.github.com/graphql",
+        data=payload,
+        headers=headers,
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+
+    if "errors" in data:
+        raise RuntimeError(f"GraphQL API error: {data['errors']}")
+    return data["data"]
+
+
+def github_rest_get(url: str, token: str):
+    """Execute a GitHub REST API GET request."""
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "GitWrapped-SVG-Generator",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    req = urllib.request.Request(url, headers=headers, method="GET")
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_github_data(username: str, token: str) -> tuple[dict, list]:
+    """Fetch contribution calendar and all owned repositories (public + private)."""
     now = datetime.now(timezone.utc)
     one_year_ago = now - timedelta(days=365)
 
@@ -31,8 +69,9 @@ def fetch_github_data(username: str, token: str) -> dict:
             }
           }
         }
-        repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
+        repositories(first: 100, ownerAffiliations: OWNER, isFork: false) {
           nodes {
+            nameWithOwner
             stargazerCount
             languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
               edges {
@@ -48,38 +87,31 @@ def fetch_github_data(username: str, token: str) -> dict:
     }
     """
 
-    payload = json.dumps({
-        "query": query,
-        "variables": {
+    gql_data = github_graphql(
+        query,
+        {
             "login": username,
             "from": one_year_ago.isoformat(),
             "to": now.isoformat(),
         },
-    }).encode("utf-8")
+        token,
+    )["user"]
 
-    headers = {
-        "Content-Type": "application/json",
-        "User-Agent": "GitWrapped-SVG-Generator",
-    }
+    # Also query REST /user/repos to ensure private repo language breakdowns are retrieved
+    repos_rest = []
     if token:
-        headers["Authorization"] = f"Bearer {token}"
+        try:
+            repos_rest = github_rest_get(
+                "https://api.github.com/user/repos?affiliation=owner&per_page=100",
+                token,
+            )
+        except Exception:
+            repos_rest = []
 
-    request = urllib.request.Request(
-        "https://api.github.com/graphql",
-        data=payload,
-        headers=headers,
-        method="POST",
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        result = json.loads(response.read().decode("utf-8"))
-
-    if "errors" in result:
-        raise RuntimeError(f"GraphQL API error: {result['errors']}")
-
-    return result["data"]["user"]
+    return gql_data, repos_rest
 
 
-def compute_metrics(user_data: dict) -> dict:
+def compute_metrics(user_data: dict, repos_rest: list) -> dict:
     """Compute commits, streaks, best month, best weekday, stars, and top languages."""
     contrib = user_data["contributionsCollection"]
     total_commits = (
@@ -94,7 +126,6 @@ def compute_metrics(user_data: dict) -> dict:
 
     days.sort(key=lambda d: d["date"])
 
-    # Compute current streak (allowing today to still be 0 if user hasn't pushed yet today)
     current_streak = 0
     for idx in range(len(days) - 1, -1, -1):
         count = days[idx]["contributionCount"]
@@ -105,12 +136,10 @@ def compute_metrics(user_data: dict) -> dict:
         else:
             break
 
-    # Last 7 days activity flags for the 7 streak pills
     last_seven_active = [d["contributionCount"] > 0 for d in days[-7:]]
     while len(last_seven_active) < 7:
         last_seven_active.insert(0, False)
 
-    # Monthly totals (last 12 months) and best month
     monthly_totals = defaultdict(int)
     for d in days:
         ym = d["date"][:7]
@@ -127,7 +156,6 @@ def compute_metrics(user_data: dict) -> dict:
     else:
         best_month = "N/A"
 
-    # Best weekday (0 = Sunday .. 6 = Saturday)
     weekday_names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     weekday_totals = defaultdict(int)
     for d in days:
@@ -136,13 +164,33 @@ def compute_metrics(user_data: dict) -> dict:
     best_day_idx = max(range(7), key=lambda i: weekday_totals[i])
     best_day = weekday_names[best_day_idx]
 
-    # Stars and language byte sizes across public repositories
+    # Aggregate stars and language sizes across GraphQL and REST private+public repos
     total_stars = 0
     lang_bytes = defaultdict(int)
+    seen_repos = set()
+
     for repo in user_data["repositories"]["nodes"]:
+        seen_repos.add(repo["nameWithOwner"])
         total_stars += repo["stargazerCount"]
         for edge in repo["languages"]["edges"]:
             lang_bytes[edge["node"]["name"]] += edge["size"]
+
+    if repos_rest and TOKEN:
+        for repo in repos_rest:
+            if repo.get("fork"):
+                continue
+            full_name = repo.get("full_name", "")
+            if full_name not in seen_repos:
+                total_stars += repo.get("stargazers_count", 0)
+            if not repo.get("languages_url"):
+                continue
+            try:
+                repo_langs = github_rest_get(repo["languages_url"], TOKEN)
+                if full_name not in seen_repos:
+                    for lang_name, size in repo_langs.items():
+                        lang_bytes[lang_name] += size
+            except Exception:
+                pass
 
     total_bytes = sum(lang_bytes.values()) or 1
     sorted_langs = sorted(lang_bytes.items(), key=lambda item: item[1], reverse=True)
@@ -177,7 +225,6 @@ def render_svg(metrics: dict) -> str:
     """Render the Bento-grid Git-Wrapped style SVG card."""
     palette = ["#CCFF33", "#FF5EB3", "#C7B3FA"]
 
-    # Build 12 monthly bars inside the COMMITS card
     max_month = max(metrics["monthly_counts"]) or 1
     bars_svg = []
     for i, count in enumerate(metrics["monthly_counts"]):
@@ -189,7 +236,6 @@ def render_svg(metrics: dict) -> str:
             f'<rect x="{bar_x}" y="{bar_y}" width="21" height="{bar_h}" rx="4" fill="{fill}" />'
         )
 
-    # Build 7 streak day pills inside the STREAK card
     pills_svg = []
     for i, active in enumerate(metrics["last_seven"]):
         pill_x = 444 + i * 48
@@ -198,7 +244,6 @@ def render_svg(metrics: dict) -> str:
             f'<rect x="{pill_x}" y="252" width="40" height="34" rx="10" fill="{fill}" />'
         )
 
-    # Build segmented language bar and legend
     bar_total_w = 772
     current_x = 24
     segments_svg = []
@@ -280,8 +325,8 @@ def render_svg(metrics: dict) -> str:
 
 
 def main() -> None:
-    user_data = fetch_github_data(USERNAME, TOKEN)
-    metrics = compute_metrics(user_data)
+    user_data, repos_rest = fetch_github_data(USERNAME, TOKEN)
+    metrics = compute_metrics(user_data, repos_rest)
     svg_content = render_svg(metrics)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as svg_file:
         svg_file.write(svg_content)
