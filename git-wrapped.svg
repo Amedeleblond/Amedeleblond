@@ -1,51 +1,51 @@
-<svg width="820" height="492" viewBox="0 0 820 492" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="820" height="382" viewBox="0 0 820 382" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <clipPath id="lang-bar-clip">
-      <rect x="20" y="388" width="780" height="20" rx="10" />
+      <rect x="18" y="264" width="784" height="14" rx="7" />
     </clipPath>
   </defs>
 
   <!-- Outer Rounded Container -->
-  <rect width="820" height="492" rx="22" fill="#0B0D10" />
+  <rect width="820" height="382" rx="18" fill="#0B0D10" />
 
-  <!-- Row 1 (2 Justified Rectangles: 384px each, gap 12px) -->
+  <!-- Row 1 (2 Justified Slim Rectangles) -->
   <!-- Card 1: COMMITS -->
-  <rect x="20" y="20" width="384" height="160" rx="20" fill="#CCFF33" />
-  <text x="40" y="50" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.2">COMMITS</text>
-  <text x="40" y="116" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="58" font-weight="800">337</text>
-  <rect x="40" y="160" width="22" height="6" rx="3" fill="#7FA31D" /><rect x="69" y="160" width="22" height="6" rx="3" fill="#7FA31D" /><rect x="98" y="160" width="22" height="6" rx="3" fill="#7FA31D" /><rect x="127" y="160" width="22" height="6" rx="3" fill="#7FA31D" /><rect x="156" y="160" width="22" height="6" rx="3" fill="#7FA31D" /><rect x="185" y="160" width="22" height="6" rx="3" fill="#7FA31D" /><rect x="214" y="160" width="22" height="6" rx="3" fill="#7FA31D" /><rect x="243" y="160" width="22" height="6" rx="3" fill="#7FA31D" /><rect x="272" y="160" width="22" height="6" rx="3" fill="#7FA31D" /><rect x="301" y="134" width="22" height="32" rx="3" fill="#0A0A0A" /><rect x="330" y="141" width="22" height="25" rx="3" fill="#0A0A0A" /><rect x="359" y="150" width="22" height="16" rx="3" fill="#0A0A0A" />
+  <rect x="18" y="16" width="387" height="106" rx="16" fill="#CCFF33" />
+  <text x="36" y="38" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1.1">COMMITS</text>
+  <text x="36" y="80" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="38" font-weight="800">338</text>
+  <rect x="36" y="108" width="22" height="4" rx="3" fill="#7FA31D" /><rect x="65" y="108" width="22" height="4" rx="3" fill="#7FA31D" /><rect x="94" y="108" width="22" height="4" rx="3" fill="#7FA31D" /><rect x="123" y="108" width="22" height="4" rx="3" fill="#7FA31D" /><rect x="152" y="108" width="22" height="4" rx="3" fill="#7FA31D" /><rect x="181" y="108" width="22" height="4" rx="3" fill="#7FA31D" /><rect x="210" y="108" width="22" height="4" rx="3" fill="#7FA31D" /><rect x="239" y="108" width="22" height="4" rx="3" fill="#7FA31D" /><rect x="268" y="108" width="22" height="4" rx="3" fill="#7FA31D" /><rect x="297" y="90" width="22" height="22" rx="3" fill="#0A0A0A" /><rect x="326" y="95" width="22" height="17" rx="3" fill="#0A0A0A" /><rect x="355" y="101" width="22" height="11" rx="3" fill="#0A0A0A" />
 
   <!-- Card 2: STREAK -->
-  <rect x="416" y="20" width="384" height="160" rx="20" fill="#FF5EB3" />
-  <text x="436" y="50" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.2">STREAK</text>
-  <text x="436" y="116" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="58" font-weight="800">10</text>
-  <text x="530" y="114" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">days in a row</text>
-  <rect x="436" y="146" width="42" height="20" rx="6" fill="#0A0A0A" /><rect x="486" y="146" width="42" height="20" rx="6" fill="#0A0A0A" /><rect x="536" y="146" width="42" height="20" rx="6" fill="#0A0A0A" /><rect x="586" y="146" width="42" height="20" rx="6" fill="#0A0A0A" /><rect x="636" y="146" width="42" height="20" rx="6" fill="#0A0A0A" /><rect x="686" y="146" width="42" height="20" rx="6" fill="#0A0A0A" /><rect x="736" y="146" width="42" height="20" rx="6" fill="#0A0A0A" />
+  <rect x="415" y="16" width="387" height="106" rx="16" fill="#FF5EB3" />
+  <text x="435" y="38" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1.1">STREAK</text>
+  <text x="435" y="80" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="38" font-weight="800">10</text>
+  <text x="502" y="78" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700">days in a row</text>
+  <rect x="435" y="98" width="42" height="14" rx="5" fill="#0A0A0A" /><rect x="485" y="98" width="42" height="14" rx="5" fill="#0A0A0A" /><rect x="535" y="98" width="42" height="14" rx="5" fill="#0A0A0A" /><rect x="585" y="98" width="42" height="14" rx="5" fill="#0A0A0A" /><rect x="635" y="98" width="42" height="14" rx="5" fill="#0A0A0A" /><rect x="685" y="98" width="42" height="14" rx="5" fill="#0A0A0A" /><rect x="735" y="98" width="42" height="14" rx="5" fill="#0A0A0A" />
 
-  <!-- Row 2 (3 Justified Rectangles: 252px each, gap 12px) -->
+  <!-- Row 2 (3 Justified Slim Rectangles) -->
   <!-- Card 3: BEST MONTH -->
-  <rect x="20" y="192" width="252" height="136" rx="20" fill="#C7B3FA" />
-  <text x="38" y="222" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.1">BEST MONTH</text>
-  <text x="38" y="306" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="800">October</text>
+  <rect x="18" y="132" width="254" height="86" rx="16" fill="#C7B3FA" />
+  <text x="34" y="154" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1">BEST MONTH</text>
+  <text x="34" y="204" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="800">October</text>
 
   <!-- Card 4: BEST DAY -->
-  <rect x="284" y="192" width="252" height="136" rx="20" fill="#FA681D" />
-  <text x="302" y="222" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.1">BEST DAY</text>
-  <text x="302" y="306" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="800">Tue</text>
+  <rect x="283" y="132" width="254" height="86" rx="16" fill="#FA681D" />
+  <text x="299" y="154" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1">BEST DAY</text>
+  <text x="299" y="204" fill="#0A0A0A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="800">Tue</text>
 
   <!-- Card 5: STARS -->
-  <rect x="548" y="192" width="252" height="136" rx="20" fill="#233DFF" />
-  <text x="566" y="222" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.1">STARS</text>
-  <path d="M760 206 C760 220, 764 224, 778 224 C764 224, 760 228, 760 242 C760 228, 756 224, 742 224 C756 224, 760 220, 760 206 Z" fill="#FFFFFF" />
-  <text x="566" y="306" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="800">0</text>
+  <rect x="548" y="132" width="254" height="86" rx="16" fill="#233DFF" />
+  <text x="564" y="154" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1">STARS</text>
+  <path d="M770 144 C770 154, 773 157, 783 157 C773 157, 770 160, 770 170 C770 160, 767 157, 757 157 C767 157, 770 154, 770 144 Z" fill="#FFFFFF" />
+  <text x="564" y="204" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="800">0</text>
 
-  <!-- Row 3: LANGUAGES (Justified Full Width) -->
-  <text x="20" y="368" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.2">LANGUAGES</text>
-  <text x="800" y="370" text-anchor="end" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="800">Jupyter</text>
+  <!-- Row 3: ALL LANGUAGES (Justified Full Width) -->
+  <text x="18" y="248" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1.1">LANGUAGES (12)</text>
+  <text x="802" y="250" text-anchor="end" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="800">Jupyter</text>
 
   <g clip-path="url(#lang-bar-clip)">
-    <rect x="20" y="388" width="624" height="20" fill="#CCFF33" /><rect x="644" y="388" width="109" height="20" fill="#FF5EB3" /><rect x="753" y="388" width="15" height="20" fill="#C7B3FA" /><rect x="768" y="388" width="8" height="20" fill="#38BDF8" /><rect x="776" y="388" width="8" height="20" fill="#FA681D" /><rect x="784" y="388" width="16" height="20" fill="#34D399" />
+    <rect x="18" y="264" width="590" height="14" fill="#CCFF33" /><rect x="608" y="264" width="104" height="14" fill="#FF5EB3" /><rect x="712" y="264" width="21" height="14" fill="#C7B3FA" /><rect x="733" y="264" width="14" height="14" fill="#38BDF8" /><rect x="747" y="264" width="12" height="14" fill="#FA681D" /><rect x="759" y="264" width="9" height="14" fill="#34D399" /><rect x="768" y="264" width="7" height="14" fill="#FACC15" /><rect x="775" y="264" width="5" height="14" fill="#F472B6" /><rect x="780" y="264" width="5" height="14" fill="#60A5FA" /><rect x="785" y="264" width="4" height="14" fill="#A78BFA" /><rect x="789" y="264" width="4" height="14" fill="#FB923C" /><rect x="793" y="264" width="9" height="14" fill="#2DD4BF" />
   </g>
 
-  <rect x="20" y="426" width="15" height="15" rx="4" fill="#CCFF33" /><text x="42" y="439" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="600">Jupyter 80%</text><rect x="290" y="426" width="15" height="15" rx="4" fill="#FF5EB3" /><text x="312" y="439" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="600">HTML 14%</text><rect x="560" y="426" width="15" height="15" rx="4" fill="#C7B3FA" /><text x="582" y="439" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="600">Dart 2%</text><rect x="20" y="454" width="15" height="15" rx="4" fill="#38BDF8" /><text x="42" y="467" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="600">Python 1%</text><rect x="290" y="454" width="15" height="15" rx="4" fill="#FA681D" /><text x="312" y="467" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="600">JavaScript 1%</text><rect x="560" y="454" width="15" height="15" rx="4" fill="#34D399" /><text x="582" y="467" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="600">CSS 2%</text>
+  <rect x="18" y="290" width="12" height="12" rx="3" fill="#CCFF33" /><text x="36" y="300" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">Jupyter 80%</text><rect x="290" y="290" width="12" height="12" rx="3" fill="#FF5EB3" /><text x="308" y="300" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">HTML 14%</text><rect x="562" y="290" width="12" height="12" rx="3" fill="#C7B3FA" /><text x="580" y="300" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">Dart 2%</text><rect x="18" y="312" width="12" height="12" rx="3" fill="#38BDF8" /><text x="36" y="322" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">Python 1%</text><rect x="290" y="312" width="12" height="12" rx="3" fill="#FA681D" /><text x="308" y="322" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">JavaScript 1%</text><rect x="562" y="312" width="12" height="12" rx="3" fill="#34D399" /><text x="580" y="322" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">CSS 0.8%</text><rect x="18" y="334" width="12" height="12" rx="3" fill="#FACC15" /><text x="36" y="344" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">C++ 0.5%</text><rect x="290" y="334" width="12" height="12" rx="3" fill="#F472B6" /><text x="308" y="344" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">Swift 0.2%</text><rect x="562" y="334" width="12" height="12" rx="3" fill="#60A5FA" /><text x="580" y="344" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">CMake 0.2%</text><rect x="18" y="356" width="12" height="12" rx="3" fill="#A78BFA" /><text x="36" y="366" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">C <0.1%</text><rect x="290" y="356" width="12" height="12" rx="3" fill="#FB923C" /><text x="308" y="366" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">Kotlin <0.1%</text><rect x="562" y="356" width="12" height="12" rx="3" fill="#2DD4BF" /><text x="580" y="366" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">Objective-C <0.1%</text>
 </svg>
