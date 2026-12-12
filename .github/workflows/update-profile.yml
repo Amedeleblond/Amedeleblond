@@ -2,8 +2,8 @@ name: Generate Animated Profile
 
 on:
   schedule:
-    - cron: "0 2 * * *" # S'exécute tous les jours à 02:00 UTC
-  workflow_dispatch: # Permet de lancer l'action manuellement
+    - cron: "0 2 * * *" # Runs daily at 02:00 UTC
+  workflow_dispatch: # Allows manual trigger
   push:
     branches:
       - main
@@ -39,18 +39,11 @@ jobs:
           python scripts/fetch_contributions.py
           python scripts/render_heatmap_svg.py
 
-      - name: Generate GitHub Stats SVG
-        uses: lowlighter/metrics@latest
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          user: Amedeleblond
-          template: classic
-          base: header, activity, community, repositories, metadata
-          config_timezone: Europe/Istanbul
-          config_display: large
-          plugin_languages: yes
-          plugin_languages_limit: 8
-          filename: github-metrics.svg
+      - name: Generate Git Wrapped Stats SVG
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: Amedeleblond
+        run: python scripts/make_wrapped_svg.py
 
       - name: Commit and Push SVGs
         uses: stefanzweifel/git-auto-commit-action@v5
