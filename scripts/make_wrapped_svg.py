@@ -205,7 +205,7 @@ def compute_metrics(user_data: dict, repos_rest: list) -> dict:
         elif raw_pct >= 0.1:
             pct_label = f"{raw_pct:.1f}%"
         else:
-            pct_label = "<0.1%"
+            pct_label = "&lt;0.1%"
         display_name = "Jupyter" if name == "Jupyter Notebook" else name
         languages.append({"name": display_name, "ratio": size / total_bytes, "pct_label": pct_label})
 
