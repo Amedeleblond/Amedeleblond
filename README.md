@@ -65,8 +65,7 @@ Software Engineering student @Atlas University
 ### 📊 GitHub Wrapped Stats
 
 <p align="center">
-  <img width="100%" src="git-wrapped.svg" alt="GitHub Wrapped Stats" />
+  <img width="480" src="git-wrapped.svg" alt="GitHub Wrapped Stats" />
 </p>
-
 ---
 <p align="center"><i>⭐️ From <a href="https://github.com/Amedeleblond">Amedeleblond</a></i></p>
